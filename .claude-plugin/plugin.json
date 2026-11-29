@@ -2,7 +2,7 @@
   "name": "metrikia",
   "displayName": "Metrikia",
   "description": "Read your Metrikia account from Claude: ads, real sales, leads and attribution. Skills that ask the Metrikia agents open to your account, then leave the decision to you. For media buyers, agencies and brands.",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "author": {
     "name": "Metrikia",
     "email": "support@metrikia.io",

@@ -1,6 +1,6 @@
 ---
 name: dashboard
-description: Use when the user wants a dashboard, a board to look at or to show to a client or a team, a visual page of the account or of the ads, or says "tableau de bord", "dashboard growth", "dashboard créa", "montre-moi mes pubs".
+description: Use when the user wants a dashboard, a board to look at or to show to a client or a team, a visual page of the account, of the ads or of the clients of an agency, or says "tableau de bord", "dashboard growth", "dashboard créa", "montre-moi mes pubs", "tableau de bord de mes clients".
 ---
 
 # Dashboard
@@ -34,6 +34,10 @@ An action that starts something needs its money: without the budget it unlocks, 
 ## Without an agent
 
 The page has the figures, the trend and the proof, but no action, no verdict and no next ad. Say that this part is missing.
+
+## Several clients
+
+An agency wants one page for its clients: read them as the agency-portfolio skill says, every call with `tenant`, then fill `clients`, one row per client with its figures, its level and its reason. Such a page has no `kpis` of its own, asks no agent and moves no money: its actions are the lines to fix, one client each.
 
 ## Build
 

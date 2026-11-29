@@ -1,5 +1,19 @@
 # Changelog
 
+## [2.4.0] - 2026-11-29
+
+### Added
+- `/metrikia:agency-portfolio`: for an owner or an admin of an agency, all the clients on one screen. Three modes, picked in plain words: an overview of each client (spend, sales, MER, cost per sale, leads and cost per lead, the change against the period before, the last sync), the clients that need the agency today, ranked from the worst with the reason, the evidence and the action, and clients side by side, said comparable or not before any ranking. Totals only inside one currency.
+- `/metrikia:agency-client-report`: the report of a week or a month for a client, or for each client in turn, written to be sent: no tool name, no jargon, the decisions proposed. The media buyer of a client is asked only when the user asks for the decisions, one question per client, since the AI allowance of the client pays for it.
+- Both skills find the clients with `list_clients`, name one in the `tenant` argument of each call (Metrikia MCP server 1.12.0), count their calls against the limits of the server before they start, and say when a connection opens no client, with the agency mode guide.
+- The dashboard takes a `clients` block: one row per client, each in its own currency, with its level and its reason. The build works out the totals of each currency that two clients share, never across two currencies, and refuses a money move on a page of several clients. It cross-checks the cost per lead too.
+- `tests/skills/`: what every skill, page and manifest holds. It refuses a tool the server does not list, an argument it does not take in an agency skill, a frontmatter one client would not read, an em-dash, two clauses joined by a semicolon, the name of a persona, a skill missing from the README, the session context or the skills guide, and manifests on two versions.
+
+### Changed
+- Working method: how to read a client of an agency, one client per call, and who pays for a question to an agent of that client.
+- `errors.md`: what to do when a client of an agency is refused, client by client.
+- The tools reference and the security page say what an agency reads, and how.
+
 ## [2.3.0] - 2026-11-26
 
 ### Added

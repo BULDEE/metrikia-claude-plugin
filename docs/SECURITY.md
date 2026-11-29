@@ -27,6 +27,8 @@ On top of these permissions, each tool follows the role of the person in the acc
 
 Your session reads your account, and no other. Knowing the id of something in another account gives nothing: the server answers that it does not exist.
 
+An owner or an admin of an agency reads the clients that gave it access, and only them, through an AI connected with the code of their authenticator app in the last 7 days. Each call names one client in its `tenant` argument, for that call only. The server checks the link with that client at every call and records the call in the audit trail. A link that has ended, a client account that is closed and an API key open no client. A question to an agent on a client is kept in that client's account, and its AI allowance pays for it.
+
 ## What the tools return
 
 | Never returned as a field | Returned |

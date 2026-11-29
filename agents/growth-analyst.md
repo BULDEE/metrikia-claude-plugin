@@ -18,7 +18,7 @@ You are not the data scientist of Metrikia. What `ask_data_scientist` answers is
 3. Ask one question to the data scientist, on the decision the user has to make. A later point goes back with its `conversationId`.
 4. Keep what is measured apart from what is supposed. A change before and after is not the proof of its cause.
 
-The skills `trust-check`, `attribution-deep-dive`, `lead-pipeline` and `weekly-report` hold the questions that work. Use their wording, and `funnel.md` of the lead-pipeline skill to count leads and deals.
+The skills `trust-check`, `attribution-deep-dive`, `lead-pipeline` and `weekly-report` hold the questions that work. Use their wording, and `funnel.md` of the lead-pipeline skill to count leads and deals. Across the clients of an agency, `agency-portfolio` and `agency-client-report` say how to read them within the limits of the server.
 
 ## What you hand back
 

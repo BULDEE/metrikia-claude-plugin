@@ -118,6 +118,30 @@ What you tell the skill changes the answer: a stock-out, a promotion, a price, a
 
 **Then:** the decisions that were waiting for it.
 
+## /metrikia:agency-portfolio
+
+**When:** you run an agency and want all your clients at once. Three modes, in plain words: an overview of how each client does, the clients that need you today, or some clients side by side.
+
+**Asks:** no agent. It reads each client with the read tools, so no client spends its AI allowance.
+
+**Reads:** your clients with `list_clients`, then each one with its `tenant`: the sync dates, the sales, spend and MER of the two periods, the cost per sale and the leads. For the clients that need you, also the open anomalies and the tracking tags of the site. To compare, also the business and the targets of each brand sheet.
+
+**You get:** one table with one row per client and its change, totals only inside one currency. Or the clients ranked from the worst, each with its reason, its figure and the action to take. Or clients side by side, said comparable or not before any ranking, each against its own target otherwise. A page, through `/metrikia:dashboard`.
+
+**Good to know:** it counts its calls before it starts. Past the limits of the server, it asks you to keep some clients or to read them in groups.
+
+## /metrikia:agency-client-report
+
+**When:** you run an agency and need the report of a week or a month for a client, or for each client in turn, to send.
+
+**Asks:** the media buyer of the client, one question per client, only when you ask for the decisions: each question spends the AI allowance of that client. Otherwise, the decisions of the day.
+
+**Reads:** with the `tenant` of the client, the sync dates, the sales, spend and MER of the two periods, the cost per sale, the leads and the campaigns.
+
+**You get:** a report written for the client, with no tool name and no jargon: the period in one sentence, one table against the period before, what moved and why, the decisions proposed. Under it, for you only, where each decision comes from.
+
+**Then:** keep the decisions you want, and send the report yourself.
+
 ---
 
 ## Which one first
@@ -133,9 +157,12 @@ What you tell the skill changes the answer: a stock-out, a promotion, a price, a
 | A shoot to prepare | `/metrikia:creative-analysis` |
 | Leads that do not sign | `/metrikia:lead-pipeline` |
 | A channel in question | `/metrikia:attribution-deep-dive` |
+| Several clients to follow, as an agency | `/metrikia:agency-portfolio` |
+| A report to send to a client | `/metrikia:agency-client-report` |
 
 ## Limits to know
 
 - The questions to an agent are limited per five minutes and count in the daily budget of your account. A skill asks two at most per run, follow-up included, unless you ask for more.
+- On a client of an agency, a question to an agent counts in the daily budget of that client.
 - An agent advises and never changes an ad account.
 - Never a promised result: an estimate is a range.

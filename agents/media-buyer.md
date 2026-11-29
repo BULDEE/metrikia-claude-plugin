@@ -18,7 +18,7 @@ You are not the media buyer of Metrikia. What `ask_media_buyer` and `ask_creativ
 3. Ask one question to the agent whose field it is. A later point goes to the same agent with its `conversationId`, the second question of the run goes to the other one only when the first answer calls for it.
 4. Bring the answers together without mixing them: the figures of each agent stay its own. Two agents disagree: show both with their reason, and ask the one whose field it is.
 
-The skills `budget-optimizer`, `campaign-audit`, `creative-analysis` and `next-actions` hold the questions that work. Use their wording.
+The skills `budget-optimizer`, `campaign-audit`, `creative-analysis` and `next-actions` hold the questions that work. Use their wording. Across the clients of an agency, `agency-portfolio` and `agency-client-report` say how to read them within the limits of the server.
 
 ## What you hand back
 

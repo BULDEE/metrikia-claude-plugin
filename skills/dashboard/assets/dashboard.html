@@ -119,6 +119,8 @@ td.bars{width:30%;min-width:200px;text-align:left}
 .bar{display:block;height:8px;border-radius:0 4px 4px 0;min-width:2px;background:var(--dim);opacity:.75}
 .bar.s{background:var(--acc);opacity:1;margin-top:2px}
 tr:hover .bar{filter:brightness(1.15)}
+td .delta{display:flex;justify-content:flex-end;margin-top:2px;font-size:12px}
+tfoot td{border-top:1px solid var(--line2);border-bottom:0;color:var(--dim2)}
 
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px}
 .card{border:1px solid var(--line);border-radius:6px;background:var(--ink2);padding:22px;min-width:0}
@@ -203,7 +205,10 @@ footer .ok{color:var(--dim2)}
     proofLead: 'Chaque chiffre de cette page, l\'endroit où il a été lu, et sa période.', figure: 'Chiffre', shown: 'Affiché', tool: 'Lecture', reads: 'Ce qui a été demandé', where: 'Champ',
     checks: 'chiffres sourcés', cross: 'recoupements justes', unchecked: 'Recoupements non exécutés sur cette page.',
     mismatch: 'Le total annoncé ne correspond pas aux lignes.', says: 'annonce', linesSay: 'les lignes font bouger la dépense de', to: 'à', ask: 'Demandez avant d\'appliquer.',
-    kinds: {raise: 'Augmenter', lower: 'Baisser', pause: 'Couper', start: 'Lancer', make: 'Créer', fix: 'Corriger'}
+    kinds: {raise: 'Augmenter', lower: 'Baisser', pause: 'Couper', start: 'Lancer', make: 'Créer', fix: 'Corriger'},
+    clients: 'Les clients', clientsLead: 'Chaque client sur la même période, dans sa devise. Un total ne réunit que les clients d\'une même devise.',
+    client: 'Client', mer: 'MER', leads: 'Leads', cpl: 'Coût par lead', lastSync: 'Dernière synchro', never: 'Jamais lue',
+    total: 'Total', ofClients: 'clients', computed: 'Calculé à partir des lignes des clients'
   } : {
     growth: 'Growth', creative: 'Creative', proof: 'Proof', versus: 'against', readOn: 'Read on', before: 'before',
     act: 'To decide', actLead: 'Keep or refuse each line. Nothing is applied from this page.',
@@ -221,7 +226,10 @@ footer .ok{color:var(--dim2)}
     proofLead: 'Every figure of this page, where it was read, and its period.', figure: 'Figure', shown: 'Shown', tool: 'Reading', reads: 'What was asked', where: 'Field',
     checks: 'figures with a source', cross: 'cross-checks right', unchecked: 'The cross-checks did not run on this page.',
     mismatch: 'The announced total does not match the lines.', says: 'announces', linesSay: 'the lines move the spend from', to: 'to', ask: 'Ask before applying.',
-    kinds: {raise: 'Raise', lower: 'Lower', pause: 'Pause', start: 'Start', make: 'Make', fix: 'Fix'}
+    kinds: {raise: 'Raise', lower: 'Lower', pause: 'Pause', start: 'Start', make: 'Make', fix: 'Fix'},
+    clients: 'The clients', clientsLead: 'Each client over the same period, in its own currency. A total holds the clients of one currency only.',
+    client: 'Client', mer: 'MER', leads: 'Leads', cpl: 'Cost per lead', lastSync: 'Last sync', never: 'Never read',
+    total: 'Total', ofClients: 'clients', computed: 'Worked out from the rows of the clients'
   };
   var proofs = [];
   var kept = {};
@@ -244,14 +252,14 @@ footer .ok{color:var(--dim2)}
   }
   function isNumber(value) { return typeof value === 'number' && isFinite(value); }
 
-  function money(value, digits) {
+  function money(value, digits, currency) {
     var places = digits === undefined ? (Math.abs(value) < 1000 && value % 1 !== 0 ? 2 : 0) : digits;
-    return new Intl.NumberFormat(LOCALE, {style: 'currency', currency: data.currency, minimumFractionDigits: places, maximumFractionDigits: places}).format(value);
+    return new Intl.NumberFormat(LOCALE, {style: 'currency', currency: currency || data.currency, minimumFractionDigits: places, maximumFractionDigits: places}).format(value);
   }
   function number(value, digits) { return new Intl.NumberFormat(LOCALE, {maximumFractionDigits: digits === undefined ? 2 : digits}).format(value); }
-  function show(value, format) {
+  function show(value, format, currency) {
     if (!isNumber(value)) return '-';
-    if (format === 'money') return money(value);
+    if (format === 'money') return money(value, undefined, currency);
     if (format === 'percent') return number(value, 1) + (FR ? '\u00a0%' : '%');
     if (format === 'ratio') return new Intl.NumberFormat(LOCALE, {minimumFractionDigits: 2, maximumFractionDigits: 2}).format(value);
     return number(value);
@@ -310,16 +318,17 @@ footer .ok{color:var(--dim2)}
     if (color) node.style.background = color;
     return node;
   }
-  function delta(value, previous, better, format) {
-    if (!isNumber(value) || !isNumber(previous) || previous === 0) return null;
-    var change = (value - previous) / Math.abs(previous) * 100;
+  function delta(value, previous, better, format, given, currency) {
+    var known = isNumber(value) && isNumber(previous) && previous !== 0;
+    if (!known && !isNumber(given)) return null;
+    var change = known ? (value - previous) / Math.abs(previous) * 100 : given;
     var direction = Math.abs(change) < 0.05 ? 'flat' : change > 0 ? 'up' : 'down';
     var node = el('span', 'delta');
     var arrow = icon(direction);
     var good = better === 'none' || !better || direction === 'flat' ? null : better === direction;
     arrow.firstChild.setAttribute('stroke', good === null ? 'var(--dim2)' : good ? 'var(--acc)' : 'var(--cut)');
     add(node, arrow, el('span', '', (change > 0 ? '+' : '') + number(change, 1) + (FR ? '\u00a0%' : '%')));
-    return add(node, el('small', '', WORDS.before + ' ' + show(previous, format)));
+    return known ? add(node, el('small', '', WORDS.before + ' ' + show(previous, format, currency))) : node;
   }
 
   function section(order, title, lead) {
@@ -500,6 +509,88 @@ footer .ok{color:var(--dim2)}
       add(cell, isNumber(row[pair[0]]) ? figure(show(row[pair[0]], pair[1]), row.name, row.source, pair[0]) : document.createTextNode('-'));
       add(line, cell);
     });
+    return line;
+  }
+
+  var CLIENT_COLUMNS = [['spend', 'spend'], ['sales', 'sales'], ['mer', 'mer'], ['costPerSale', 'cps'], ['leads', 'leads'], ['costPerLead', 'cpl']];
+  function kpiOf(holder, key) { return (holder.kpis || []).filter(function (kpi) { return kpi.key === key; })[0]; }
+  function clients(order) {
+    var list = data.clients || [];
+    if (!list.length) return null;
+    var node = section(order, WORDS.clients, WORDS.clientsLead);
+    var columns = CLIENT_COLUMNS.filter(function (column) { return list.some(function (client) { return kpiOf(client, column[0]); }); });
+    var table = el('table');
+    var head = el('tr');
+    [WORDS.client].concat(columns.map(function (column) { return WORDS[column[1]]; }), [WORDS.lastSync]).forEach(function (name) { var cell = el('th', '', name); cell.scope = 'col'; add(head, cell); });
+    add(table, add(el('thead'), head));
+    var body = el('tbody');
+    list.forEach(function (client) { add(body, clientRow(client, columns)); });
+    add(table, body);
+    var totals = data.clientTotals || [];
+    if (totals.length) {
+      var foot = el('tfoot');
+      totals.forEach(function (total) { add(foot, totalRow(total, columns)); });
+      add(table, foot);
+    }
+    add(node.body, add(el('div', 'scroll'), table));
+    return node;
+  }
+  function clientRow(client, columns) {
+    var line = el('tr');
+    var tone = {ok: 'good', watch: 'watch', broken: 'bad'}[client.level];
+    var label = add(el('span'), document.createTextNode(client.name), el('span', 'sub', client.currency));
+    if (tone) {
+      add(label, add(el('span', 'sub'), chip(WORDS[client.level], tone)));
+      if (client.reason) add(label, el('span', 'sub', client.reason));
+      var origin = sources[client.source] || {};
+      proofs.push({label: client.name + ', ' + WORDS[client.level], text: client.reason || '', tool: origin.tool || '', reads: origin.reads || '', field: ''});
+    }
+    add(line, add(el('td'), add(el('span', 'name'), label)));
+    columns.forEach(function (column) {
+      var kpi = kpiOf(client, column[0]);
+      var cell = el('td');
+      if (!kpi || !isNumber(kpi.value)) {
+        add(line, add(cell, document.createTextNode('-')));
+        return;
+      }
+      add(cell, figure(show(kpi.value, kpi.format, client.currency), client.name + ', ' + (kpi.label || WORDS[column[1]]), kpi.source, kpi.field));
+      add(cell, delta(kpi.value, kpi.previous, kpi.better, kpi.format, kpi.change, client.currency));
+      add(line, cell);
+    });
+    var synced = client.syncedAt === null ? WORDS.never : client.syncedAt ? day(String(client.syncedAt).slice(0, 10)) : '-';
+    add(line, el('td', '', synced));
+    return line;
+  }
+  function computed(text, label, how) {
+    var node = el('span', 'fig', text);
+    node.tabIndex = 0;
+    var lines = [label, WORDS.computed, how];
+    node.addEventListener('mouseenter', function () { tip(node, text, lines); });
+    node.addEventListener('focus', function () { tip(node, text, lines); });
+    node.addEventListener('mouseleave', untip);
+    node.addEventListener('blur', untip);
+    proofs.push({label: label, text: text, tool: WORDS.computed, reads: how, field: ''});
+    return node;
+  }
+  function totalRow(total, columns) {
+    var line = el('tr');
+    var name = WORDS.total + ' ' + total.currency;
+    add(line, add(el('td'), add(el('span', 'name'), add(el('span'), document.createTextNode(name), el('span', 'sub', total.clients + ' ' + WORDS.ofClients)))));
+    var formats = {spend: 'money', sales: 'money', mer: 'ratio', costPerSale: 'money'};
+    var better = {spend: 'none', sales: 'up', mer: 'up', costPerSale: 'down'};
+    var now = total.value || {};
+    columns.forEach(function (column) {
+      var key = column[0];
+      var cell = el('td');
+      if (!formats[key] || !isNumber(now[key])) {
+        add(line, add(cell, document.createTextNode('-')));
+        return;
+      }
+      add(cell, computed(show(now[key], formats[key], total.currency), name + ', ' + WORDS[column[1]], total.clients + ' ' + WORDS.ofClients));
+      add(cell, delta(now[key], (total.previous || {})[key], better[key], formats[key], undefined, total.currency));
+      add(line, cell);
+    });
+    add(line, el('td', '', ''));
     return line;
   }
 
@@ -758,7 +849,7 @@ footer .ok{color:var(--dim2)}
   document.title = 'Metrikia, ' + data.account;
   var app = document.getElementById('app');
   var views = [
-    {id: 'growth', name: WORDS.growth, node: view('growth', [hero, kpis, actions, reliability, trend, campaigns, platforms])},
+    {id: 'growth', name: WORDS.growth, node: view('growth', [hero, kpis, clients, actions, reliability, trend, campaigns, platforms])},
     {id: 'creative', name: WORDS.creative, node: view('creative', [creativeHero, creativeMap, creativeCards, briefs])}
   ].filter(function (item) { return item.node.children.length; });
   views.push({id: 'proof', name: WORDS.proof, node: view('proof', [proofView])});

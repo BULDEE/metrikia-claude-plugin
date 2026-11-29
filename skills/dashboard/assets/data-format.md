@@ -16,6 +16,7 @@ One JSON file. A block with no data is left out: the page leaves out its section
 | `planTotal` | `daily` (the change of spend a day the agent announced) and `by` |
 | `trend` | Series: `label`, `hint`, `format`, `source`, `field`, `points` (`label`, `value`), three points at least |
 | `campaigns`, `creatives` | Rows, below |
+| `clients` | The clients of an agency, one row each, below. A page with clients moves no money |
 | `platforms` | `name`, `platform`, `claimed`, `credited`, `claimedField`, `creditedField`, `source` |
 | `reliability` | `level` (`ok`, `watch`, `broken`), `text`, `source` |
 | `briefs` | `title`, `format`, `hook`, `beats` (list), `copy`, `isNew`, `taken`, `judgedOn`, `source` |
@@ -27,7 +28,9 @@ One JSON file. A block with no data is left out: the page leaves out its section
 
 `label`, `value`, `previous`, `format` (`money`, `number`, `ratio`, `percent`), `better` (`up`, `down`, `none`), `source`, `field`, and `hero: true` on one of them.
 
-`key` names the figures the build cross-checks: `sales`, `spend`, `mer`, `salesCount`, `costPerSale`, `onlineSales`, `onlineMer`, `onlineCount`, `onlineCostPerSale`. The spend is `better: "none"`.
+`key` names the figures the build cross-checks: `sales`, `spend`, `mer`, `salesCount`, `costPerSale`, `onlineSales`, `onlineMer`, `onlineCount`, `onlineCostPerSale`, `leads`, `costPerLead`. The spend is `better: "none"`.
+
+A figure whose value before nobody gave, but whose change a tool gave in percent, carries it in `change`.
 
 ## actions
 
@@ -49,3 +52,9 @@ One JSON file. A block with no data is left out: the page leaves out its section
 A campaign may have `note`. An ad may have `short` (a name that fits a card), `format`, `frequency`, `ctr`, `onMap: false` (a text ad on the search network).
 
 `verdict` (two words at most), `tone` (`good`, `watch`, `bad`) and `reason` are the words of an agent on the same period, named in `verdictBy`. No agent spoke of the row: no verdict.
+
+## clients
+
+One row per client of an agency, all on the same period: `name` (as `list_clients` gives it), `currency` (its ISO code: every amount of the row is in it), `kpis` (as above, with the same keys, each with its source), `syncedAt` (the oldest last sync of its sources, from `get_sync_status`, `null` when one was never read), `level` (`ok`, `watch`, `broken`), `reason` (why, with its figure) and `source` (where the level was read).
+
+The build adds up the clients of each currency that two clients or more share: spend, sales, sales counted, and their MER and cost per sale. Never type a total, never add two currencies. A page with clients moves no money: its actions are `fix` or `make`, and a budget move goes on the page of its client.

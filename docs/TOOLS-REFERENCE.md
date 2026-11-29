@@ -310,6 +310,44 @@ These tools need the `mcp:write` permission.
 
 ---
 
+## 7. Agencies
+
+An owner or an admin of an agency, connected through OAuth with the code of their authenticator app in the last 7 days, gets `list_clients` and a `tenant` argument on every other tool. The Metrikia team gets the same for the accounts it may open. Anybody else sees neither.
+
+### list_clients
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `query` | string | | Part of the name or the slug of a client. Empty: every client |
+
+**Returns** `clients`: the `slug`, `name` and `id` of each client still open to the agency, by name, 50 at most. A client whose link has ended or whose account is closed is not listed.
+
+### The tenant argument
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `tenant` | string | | The slug or the id of a client, from `list_clients`. Without it, the call reads your own account |
+
+- One call acts on that client only: nothing is kept between calls.
+- The agency acts there as an admin of that account: every tool, the write tools included.
+- Every call on a client is audited, and its result opens with a line that says so.
+- A question to an agent on a client is kept as a conversation of that client and spends its AI allowance. An agent tool is listed when your own account may use it, and answers on a client when an admin of that client may use it.
+- A misspelled argument is refused: the call never runs on your own account instead.
+
+| What comes back | Meaning |
+|---|---|
+| `Naming a client account is reserved to ...` | The connection is not an owner or an admin of an agency, or it goes through an API key |
+| `Turn on two-factor authentication ...` | Two-factor authentication is off on your account |
+| `This AI no longer has access to the client accounts ...` | The code of the authenticator app was typed more than 7 days ago, or never for this AI: connect it again |
+| `The account of your agency is no longer active ...` | No client opens |
+| `No client of your agency matches this slug or id ...` | Unknown slug, or the link with that client has ended |
+| `This account is no longer active` | The client account is closed |
+| The trial is over, or no active subscription | The client waits for a payment from its owner |
+| `This argument is not read ...` | The client goes in `tenant`, spelled so |
+| `list_clients reads no client account ...` | `list_clients` takes no `tenant` |
+
+---
+
 ## Limits
 
 | What | Limit |
