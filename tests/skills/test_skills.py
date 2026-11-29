@@ -98,23 +98,37 @@ def tools_in(line: str) -> set[str]:
     return set(TOOL_LIKE.findall(line))
 
 
+def reference_sections() -> list[tuple[list[str], list[str]]]:
+    """The reference split at each heading: the tools a level 3 heading names, then the lines under it."""
+    sections: list[tuple[list[str], list[str]]] = []
+    for line in read(REFERENCE).splitlines():
+        if line.startswith("#"):
+            sections.append((TOOL_LIKE.findall(line) if line.startswith("### ") else [], []))
+            continue
+        if sections:
+            sections[-1][1].append(line)
+    return sections
+
+
+def parameter_rows(lines: list[str]) -> list[str]:
+    """The rows of the parameter table of one section, header excluded."""
+    rows: list[str] = []
+    in_parameters = False
+    for line in lines:
+        is_header = line.startswith("| Parameter |")
+        in_parameters = is_header or (in_parameters and line.startswith("|"))
+        if in_parameters and not is_header:
+            rows.append(line)
+    return rows
+
+
 def documented_arguments() -> dict[str, set[str]]:
     """The parameters each tool section of the reference documents, from its parameter table."""
     found: dict[str, set[str]] = {}
-    tools: list[str] = []
-    in_parameters = False
-    for line in read(REFERENCE).splitlines():
-        if line.startswith("#"):
-            tools = TOOL_LIKE.findall(line) if line.startswith("### ") else []
-            found.update({tool: found.get(tool, set()) for tool in tools})
-            in_parameters = False
-        elif line.startswith("| Parameter |"):
-            in_parameters = True
-        elif not line.startswith("|"):
-            in_parameters = False
-        elif in_parameters:
-            documented = set(re.findall(r"`([A-Za-z]+)`", line.split("|")[1]))
-            found.update({tool: found[tool] | documented for tool in tools})
+    for tools, lines in reference_sections():
+        documented = {name for row in parameter_rows(lines) for name in re.findall(r"`([A-Za-z]+)`", row.split("|")[1])}
+        for tool in tools:
+            found[tool] = found.get(tool, set()) | documented
     return found
 
 
