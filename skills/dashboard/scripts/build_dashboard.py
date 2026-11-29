@@ -31,6 +31,11 @@ LEVELS = ("broken", "ok", "watch")
 TONES = ("bad", "good", "neutral", "watch")
 KINDS = ("fix", "lower", "make", "pause", "raise", "start")
 KINDS_THAT_ADD_SPEND = ("raise", "start")
+KINDS_THAT_MOVE_MONEY = ("lower", "pause", "raise", "start")
+CLIENT_TOTALS = ("spend", "sales", "salesCount")
+
+CURRENCY_CODE = re.compile(r"[A-Z]{3}")
+DAY_FIRST = re.compile(r"\d{4}-\d{2}-\d{2}")
 
 NUMBER_IN_A_TEXT = re.compile(r"\d[\d\s\u00a0\u202f]*(?:[.,]\d+)?")
 SIZE_WORDS = re.compile(r"\b(half|third|quarter|double|twice|triple|moitié|tiers|quart|fois)\b", re.IGNORECASE)
@@ -147,30 +152,80 @@ def check_days(report: Report, where: str, period: Json) -> None:
 
 
 def check_kpis(report: Report, data: Json) -> None:
-    for where, kpi in listed(data, "kpis"):
+    check_figures(report, data, data, "")
+
+
+def check_figures(report: Report, data: Json, holder: Json, prefix: str) -> None:
+    for where, kpi in listed(holder, "kpis"):
+        where = f"{prefix}{where}"
         check_source(report, data, where, kpi)
         report.require(where, kpi, "label", "field")
         report.one_of(f"{where} format", kpi.get("format"), FORMATS)
         report.one_of(f"{where} better", kpi.get("better", "none"), BETTER)
+        if "change" in kpi and not is_number(kpi["change"]):
+            report.problem(where, "change is the percent a tool gave, or it is left out")
     for side in ("value", "previous"):
-        check_kpi_divisions(report, side, by_key(data, side))
+        check_kpi_divisions(report, prefix, side, by_key(holder, side))
 
 
 def by_key(data: Json, side: str) -> Json:
     return {kpi["key"]: kpi.get(side) for _, kpi in listed(data, "kpis") if kpi.get("key")}
 
 
-def check_kpi_divisions(report: Report, side: str, known: Json) -> None:
+def check_kpi_divisions(report: Report, prefix: str, side: str, known: Json) -> None:
     divisions = (
         ("mer", "sales", "spend"),
         ("onlineMer", "onlineSales", "spend"),
         ("costPerSale", "spend", "salesCount"),
         ("onlineCostPerSale", "spend", "onlineCount"),
+        ("costPerLead", "spend", "leads"),
     )
     for result, top, bottom in divisions:
         report.divides(
-            Division(f"kpis {result} ({side})", known.get(result), known.get(top), known.get(bottom), f"{top} / {bottom}")
+            Division(f"{prefix}kpis {result} ({side})", known.get(result), known.get(top), known.get(bottom), f"{top} / {bottom}")
         )
+
+
+def check_clients(report: Report, data: Json) -> None:
+    """A page of several clients: each row in its own currency, a total only inside one currency."""
+    for where, client in listed(data, "clients"):
+        report.require(where, client, "name", "currency")
+        if client.get("currency") and not CURRENCY_CODE.fullmatch(str(client["currency"])):
+            report.problem(where, "currency is an ISO code, such as EUR")
+        if client.get("level") is not None and report.one_of(f"{where} level", client["level"], LEVELS):
+            check_source(report, data, where, client)
+        synced = client.get("syncedAt")
+        if synced is not None and not DAY_FIRST.match(str(synced)):
+            report.problem(where, "syncedAt starts with its day, as YYYY-MM-DD, or is null for a source never read")
+        check_figures(report, data, client, f"{where} ")
+    if data.get("clients"):
+        data["clientTotals"] = client_totals(data)
+
+
+def client_totals(data: Json) -> list[Json]:
+    """Worked out from the rows, never typed: two currencies are never added."""
+    groups: dict[str, list[Json]] = {}
+    for _, client in listed(data, "clients"):
+        if all(is_number(by_key(client, "value").get(name)) for name in CLIENT_TOTALS):
+            groups.setdefault(str(client.get("currency")), []).append(client)
+    return [total_of(currency, clients) for currency, clients in sorted(groups.items()) if len(clients) > 1]
+
+
+def total_of(currency: str, clients: list[Json]) -> Json:
+    total: Json = {"currency": currency, "clients": len(clients)}
+    for side in ("value", "previous"):
+        figures = [by_key(client, side) for client in clients]
+        if not all(is_number(known.get(name)) for known in figures for name in CLIENT_TOTALS):
+            continue
+        spend, sales, count = (round(sum(known[name] for known in figures), 2) for name in CLIENT_TOTALS)
+        total[side] = {
+            "spend": spend,
+            "sales": sales,
+            "salesCount": count,
+            "mer": round(sales / spend, 2) if spend else None,
+            "costPerSale": round(spend / count, 2) if count else None,
+        }
+    return total
 
 
 def check_campaigns(report: Report, data: Json) -> None:
@@ -245,14 +300,19 @@ def rounds_to(number: float, figure: float) -> bool:
 
 
 def figures_of(data: Json) -> list[float]:
-    """Every figure of the page, the change of each one, and the numbers of its dates."""
+    """Every figure of the page, the change of each one, the numbers of its dates, and how many lines and clients it holds."""
+    holders = [data] + [client for _, client in listed(data, "clients")]
     changes = [
         (kpi["value"] - kpi["previous"]) / abs(kpi["previous"]) * 100
-        for _, kpi in listed(data, "kpis")
+        for holder in holders
+        for _, kpi in listed(holder, "kpis")
         if is_number(kpi.get("value")) and is_number(kpi.get("previous")) and kpi["previous"]
     ]
     dates = " ".join(str(value) for name in ("period", "comparedWith") for value in (data.get(name) or {}).values())
-    return list(numbers_in(data)) + changes + [float(part) for part in re.findall(r"\d+", dates)] + [float(len(data.get("actions") or []))]
+    clients = [client for _, client in listed(data, "clients")]
+    levels = [client.get("level") for client in clients]
+    counts = [len(data.get("actions") or []), len(clients), sum(level in ("broken", "watch") for level in levels)] + [levels.count(level) for level in LEVELS]
+    return list(numbers_in(data)) + changes + [float(part) for part in re.findall(r"\d+", dates)] + [float(count) for count in counts]
 
 
 def numbers_in(value: Any) -> Iterator[float]:
@@ -281,6 +341,10 @@ def check_actions(report: Report, data: Json) -> None:
         check_source(report, data, where, action)
         report.require(where, action, "object", "what", "why", "by")
         if not report.one_of(f"{where} kind", action.get("kind"), KINDS):
+            continue
+        if data.get("clients") and action["kind"] in KINDS_THAT_MOVE_MONEY:
+            report.problem(where, "a page of several clients moves no money: a budget move goes on the page of its client")
+            action["dailyChange"] = None
             continue
         if action["kind"] in KINDS_THAT_ADD_SPEND:
             report.require(where, action, "stopWhen")
@@ -348,6 +412,7 @@ def check_plan_total(report: Report, data: Json) -> None:
 
 CHECKS = (
     check_head,
+    check_clients,
     check_sentences,
     check_kpis,
     check_campaigns,

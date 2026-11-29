@@ -60,6 +60,10 @@ def problems(data: dict) -> list:
     return build.check(data).problems
 
 
+def payload(html: str) -> dict:
+    return json.loads(re.search(r'id="data">(.*?)</script>', html, re.DOTALL).group(1))
+
+
 class FiguresTest(unittest.TestCase):
     def test_a_page_whose_figures_add_up_is_built(self) -> None:
         self.assertEqual([], problems(account()))
@@ -165,18 +169,110 @@ class MoneyTest(unittest.TestCase):
         self.assertNotIn("planMismatch", data)
 
 
-class PageTest(unittest.TestCase):
-    def payload(self, html: str) -> dict:
-        return json.loads(re.search(r'id="data">(.*?)</script>', html, re.DOTALL).group(1))
+def client(name: str, currency: str = "EUR", **changes: Any) -> dict:
+    row = {
+        "name": name,
+        "currency": currency,
+        "level": "ok",
+        "reason": "Nothing to report",
+        "source": "m",
+        "syncedAt": "2026-01-15T06:00:00+00:00",
+        "kpis": [
+            {"key": "spend", "label": "Spend", "value": 200.0, "previous": 100.0, "format": "money", "source": "m", "field": "spend"},
+            {"key": "sales", "label": "Sales", "value": 800.0, "previous": 300.0, "format": "money", "source": "m", "field": "sales"},
+            {"key": "mer", "label": "MER", "value": 4.0, "previous": 3.0, "format": "ratio", "source": "m", "field": "mer"},
+            {"key": "salesCount", "label": "Sales counted", "value": 8, "previous": 4, "format": "number", "source": "m", "field": "allSources.current.sales"},
+            {"key": "costPerSale", "label": "Cost per sale", "value": 25.0, "previous": 25.0, "format": "money", "source": "m", "field": "allSources.current.costPerSale"},
+        ],
+    }
+    return {**row, **changes}
 
+
+def portfolio(*rows: dict, **changes: Any) -> dict:
+    data = account(account="Agency", kpis=[], campaigns=[], headline={"sentence": "Your clients over the week."})
+    data["clients"] = list(rows)
+    return {**data, **changes}
+
+
+class PortfolioTest(unittest.TestCase):
+    def test_a_page_of_clients_whose_figures_add_up_is_built(self) -> None:
+        self.assertEqual([], problems(portfolio(client("One"), client("Two"))))
+
+    def test_the_clients_of_one_currency_are_added_up_by_the_build(self) -> None:
+        data = portfolio(client("One"), client("Two"))
+        build.check(data)
+        total = data["clientTotals"][0]
+        self.assertEqual(("EUR", 2), (total["currency"], total["clients"]))
+        self.assertEqual({"spend": 400.0, "sales": 1600.0, "salesCount": 16, "mer": 4.0, "costPerSale": 25.0}, total["value"])
+        self.assertEqual({"spend": 200.0, "sales": 600.0, "salesCount": 8, "mer": 3.0, "costPerSale": 25.0}, total["previous"])
+
+    def test_two_currencies_are_never_added(self) -> None:
+        data = portfolio(client("One"), client("Two"), client("Three", "USD"))
+        build.check(data)
+        self.assertEqual(["EUR"], [total["currency"] for total in data["clientTotals"]])
+
+    def test_a_currency_held_by_one_client_has_no_total(self) -> None:
+        data = portfolio(client("One"), client("Two", "USD"))
+        build.check(data)
+        self.assertEqual([], data["clientTotals"])
+
+    def test_a_client_figure_with_no_source_is_refused(self) -> None:
+        row = client("One")
+        del row["kpis"][0]["source"]
+        self.assertIn("source is missing", problems(portfolio(row))[0])
+
+    def test_a_client_mer_that_does_not_add_up_is_refused(self) -> None:
+        row = client("One")
+        row["kpis"][2]["value"] = 40.0
+        self.assertTrue(any("clients[0] One kpis mer" in problem for problem in problems(portfolio(row))))
+
+    def test_a_cost_per_lead_left_in_cents_is_refused(self) -> None:
+        row = client("One")
+        row["kpis"] += [
+            {"key": "leads", "label": "Leads", "value": 10, "change": -20.0, "format": "number", "source": "m", "field": "current.leads"},
+            {"key": "costPerLead", "label": "Cost per lead", "value": 2000, "format": "money", "source": "m", "field": "current.cpl"},
+        ]
+        self.assertTrue(any("costPerLead" in problem for problem in problems(portfolio(row))))
+
+    def test_a_currency_that_is_not_a_code_is_refused(self) -> None:
+        self.assertIn("ISO code", problems(portfolio(client("One", "euros")))[0])
+
+    def test_a_sync_that_is_not_a_day_is_refused(self) -> None:
+        self.assertIn("syncedAt", problems(portfolio(client("One", syncedAt="yesterday")))[0])
+
+    def test_a_source_never_read_is_said(self) -> None:
+        self.assertEqual([], problems(portfolio(client("One", syncedAt=None, level="broken", reason="A source never read"))))
+
+    def test_a_page_of_clients_moves_no_money(self) -> None:
+        data = portfolio(client("One"), actions=[action(object="One")])
+        self.assertIn("moves no money", problems(data)[0])
+
+    def test_a_line_to_fix_on_a_client_is_kept(self) -> None:
+        line = {"kind": "fix", "object": "One", "what": "Reconnect the source", "why": "not read since 12 January", "by": "Metrikia", "source": "m"}
+        self.assertEqual([], problems(portfolio(client("One"), actions=[line])))
+
+    def test_a_sentence_may_count_the_clients_and_cite_a_total(self) -> None:
+        late = client("Two", level="watch", reason="A source late")
+        data = portfolio(client("One"), late, headline={"sentence": "1 of your 2 clients needs you, 400 of spend."})
+        self.assertEqual([], problems(data))
+
+    def test_a_name_of_a_client_cannot_close_the_block_of_the_data(self) -> None:
+        name = "</script><img src=x onerror=alert(1)>&"
+        data = portfolio(client(name))
+        html = build.page(data, build.check(data))
+        self.assertNotIn("<img", html)
+        self.assertEqual(name, payload(html)["clients"][0]["name"])
+
+
+class PageTest(unittest.TestCase):
     def test_a_name_cannot_close_the_block_of_the_data(self) -> None:
         name = "</script><img src=x onerror=alert(1)>&"
         html = build.page(account(account=name), build.Report())
         self.assertNotIn("<img", html)
-        self.assertEqual(name, self.payload(html)["account"])
+        self.assertEqual(name, payload(html)["account"])
 
     def test_the_spend_of_a_day_is_worked_out(self) -> None:
-        self.assertEqual(35.71, self.payload(build.page(account(), build.Report()))["spendPerDay"])
+        self.assertEqual(35.71, payload(build.page(account(), build.Report()))["spendPerDay"])
 
     def test_the_page_never_reads_a_text_as_html_nor_loads_anything(self) -> None:
         template = build.TEMPLATE.read_text(encoding="utf-8")

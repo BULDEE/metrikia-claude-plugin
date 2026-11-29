@@ -76,6 +76,8 @@ On claude.ai, open the plugin in **Customize**, **Plugins**, and turn its switch
 | `/metrikia:lead-pipeline` | From the lead to the signed sale: where do people stop, which sources bring the ones who sign? |
 | `/metrikia:attribution-deep-dive` | Who really brings the sales: what opens the journeys, what closes them? |
 | `/metrikia:trust-check` | Can I decide on these figures, and what is the first thing to fix? |
+| `/metrikia:agency-portfolio` | For an agency: how do all my clients do, which ones need me today, how do two clients compare? |
+| `/metrikia:agency-client-report` | For an agency: the report of the week or the month of a client, ready to send, with the decisions proposed |
 
 Ask your question in plain words: Claude picks the skill. In the chat of claude.ai, `/` lists them too.
 
@@ -108,28 +110,50 @@ The first three are listed only when your account has access to them.
 
 They work on your side, prepare the questions and hand you the list to decide. They are not the agents of Metrikia.
 
+### Agencies
+
+An owner or an admin of an agency follows the clients that gave it access, from the same connection.
+
+1. Turn on two-factor authentication on your Metrikia account.
+2. Connect Claude from your agency's account. The authorization page asks for the code of your authenticator app: the client accounts open to this AI for 7 days, then connect it again.
+3. Ask in plain words: "Which of my clients need me today?", "Show me all my clients over the week", "Write the report of the month for each client".
+
+`list_clients` finds your clients, and each call names one client in its `tenant` argument, for that call only. Every call on a client is audited. A question to an agent of a client spends the AI allowance of that client: the skills ask one only when you ask for the decisions. They count their calls before they start, because the server takes 120 calls at once, then 60 a minute, and 10 questions per agent every 5 minutes. Past that, they ask you to keep some clients only.
+
+The steps on the Metrikia side are in the [agency mode guide](https://metrikia.io/en/guides/agency-mode-follow-client-accounts) ([in French](https://metrikia.io/guides/mode-agence-suivre-comptes-clients)).
+
 ### MCP Tools
 
-18 tools come with every account: 14 to read and ask, 4 to write.
+30 tools come with every account: 25 to read and ask, 5 to write.
 
-**Ads:** `list_campaigns`, `get_ads_performance`, `get_campaign_performance`, `get_creative_report`, `compare_performance`, `get_budget_advice`, `get_anomalies`
+**Ads:** `list_campaigns`, `get_ads_performance`, `get_campaign_performance`, `get_creative_report`, `get_creative_concepts`, `get_anomalies`, `get_budget_advice`
 
-**Sales and attribution:** `get_metrics`, `get_attribution_journey`
+**Sales and attribution:** `get_metrics`, `compare_performance`, `get_attribution_journey`, `get_site_funnel`, `get_subscription_metrics`
+
+**Brand:** `get_brand_sheet`, `get_store_catalog`
 
 **Leads/CRM:** `list_leads`, `get_lead`, `list_deals`
 
-**Data:** `get_sync_status`
+**Organic traffic and email:** `get_organic_search`, `get_analytics_traffic`, `get_page_insights`, `get_email_marketing_revenue`
+
+**Competitors:** `get_competitor_ads`
+
+**Data and tracking:** `get_sync_status`, `get_site_tags`
 
 **Metrikia Assistant:** `ask_assistant`
 
-**Write:** `create_lead`, `transition_lead`, `create_deal`, `trigger_sync`
+**Write:** `create_lead`, `transition_lead`, `create_deal`, `declare_competitor`, `trigger_sync`
+
+**Agents of Metrikia:** `ask_media_buyer`, `ask_creative_strategist`, `ask_data_scientist`, each listed when your account has access to that agent.
+
+**Agencies:** `list_clients`, and a `tenant` argument on the other tools, for an owner or an admin of an agency connected with the code of their authenticator app.
 
 The full reference is in [docs/TOOLS-REFERENCE.md](docs/TOOLS-REFERENCE.md).
 
 ## What the plugin runs and sends
 
 - At session start, in Claude Code and Cowork, it prints `hooks/session-context.md` and runs `hooks/health-check.sh`. This script sends one request to `https://mcp.metrikia.io/api/v1/mcp`, with no credential and no data, to say whether the server answers.
-- When Claude calls a Metrikia tool, the call goes to that same server with your sign-in: dates, ids, filters, the question for an agent, and the lead or the sale you ask it to write. The answer comes back to Claude.
+- When Claude calls a Metrikia tool, the call goes to that same server with your sign-in: dates, ids, filters, the client an agency names, the question for an agent, and the lead, the sale or the competitor you ask it to write. The answer comes back to Claude.
 - It sends nothing anywhere else. It stores nothing and installs nothing.
 
 What the server commits to is in [docs/SECURITY.md](docs/SECURITY.md) and in the [privacy policy](https://metrikia.io/privacy).
@@ -156,6 +180,10 @@ What the server commits to is in [docs/SECURITY.md](docs/SECURITY.md) and in the
 
 `/metrikia:lead-pipeline`: the leads the platforms count next to the CRM, the step where people stop, and who does what.
 
+> "Which of my clients need me today?"
+
+`/metrikia:agency-portfolio`: the clients ranked from the worst, each with its reason, the figure that shows it and the action to take.
+
 ## Basic Workflow
 
 1. **Every day**: `/metrikia:next-actions`
@@ -163,6 +191,7 @@ What the server commits to is in [docs/SECURITY.md](docs/SECURITY.md) and in the
 3. **Every week**: `/metrikia:weekly-report`
 4. **To dig**: `/metrikia:campaign-audit`, `/metrikia:creative-analysis`, `/metrikia:attribution-deep-dive`, `/metrikia:lead-pipeline`
 5. **To move money**: `/metrikia:budget-optimizer`
+6. **For an agency**: `/metrikia:agency-portfolio` every morning, `/metrikia:agency-client-report` at the end of the week or the month
 
 Ask your next question in the same conversation: the agent keeps the thread.
 
@@ -180,9 +209,10 @@ Ask your next question in the same conversation: the agent keeps the thread.
 ./scripts/sync-references.sh           # write the copies
 ./scripts/sync-references.sh --check   # exit 1 when a skill does not stand on its own
 python3 -m unittest discover -s tests/dashboard   # what the dashboard refuses
+python3 -m unittest discover -s tests/skills      # what every skill and page holds
 ```
 
-The check refuses a copy that differs, is missing or has no source, a skill that does not point to its pages, and a variable or a path that only some clients resolve. Run it before every commit, and `claude plugin validate . --strict` from a clean checkout before a release.
+The check refuses a copy that differs, is missing or has no source, a skill that does not point to its pages, and a variable or a path that only some clients resolve. The skills tests check the count, the families, the parameters and the write tools of the pages against `tests/skills/mcp-server-tools.json`, built from the code of the server. They refuse a tool the server does not list, an argument it does not take in an agency skill, a frontmatter that one client would not read, an em-dash, two clauses joined by a semicolon, the name of a persona, a skill missing from this page, the session context or the skills guide, and manifests that do not share one version. Run them before every commit, and `claude plugin validate . --strict` from a clean checkout before a release.
 
 ## Support
 

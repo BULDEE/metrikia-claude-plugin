@@ -1,5 +1,26 @@
 # Changelog
 
+## [2.4.0] - 2026-11-29
+
+### Added
+- `/metrikia:agency-portfolio`: for an owner or an admin of an agency, all the clients on one screen. Three modes, picked in plain words: an overview of each client (spend, sales, MER, cost per sale, leads and cost per lead, the change against the period before, the last sync), the clients that need the agency today, ranked from the worst with the reason, the evidence and the action, and clients side by side, said comparable or not before any ranking. Totals only inside one currency.
+- `/metrikia:agency-client-report`: the report of a week or a month for a client, or for each client in turn, written to be sent: no tool name, no jargon, the decisions proposed. The media buyer of a client is asked only when the user asks for the decisions, one question per client, since the AI allowance of the client pays for it.
+- Both skills find the clients with `list_clients`, name one in the `tenant` argument of each call (Metrikia MCP server 1.12.0), count their calls against the limits of the server before they start, and say when a connection opens no client, with the agency mode guide.
+- The dashboard takes a `clients` block: one row per client, each in its own currency, with its level and its reason. The build works out the totals of each currency that two clients share, never across two currencies, and refuses a money move on a page of several clients. It cross-checks the cost per lead too.
+- `tests/skills/`: what every skill, page and manifest holds. It refuses a tool the server does not list, an argument it does not take in an agency skill, a frontmatter one client would not read, an em-dash, two clauses joined by a semicolon, the name of a persona, a skill missing from the README, the session context or the skills guide, and manifests on two versions.
+- `tests/skills/mcp-server-tools.json`: the 34 tools of the server with their family, their permission, who sees them and their arguments, built from the code of the server. The tests check against it the count of tools in the README, the session context and the tools reference, the family of each tool, every parameter the reference documents, and the list of the write tools wherever it is written.
+
+### Changed
+- Working method: how to read a client of an agency, one client per call, and who pays for a question to an agent of that client.
+- `errors.md`: what to do when a client of an agency is refused, client by client.
+- The tools reference and the security page say what an agency reads, and how.
+- `trust-check` reads how the Tag Manager container of the site loads the pixel when no agent is open. `creative-analysis` says what the tools hold of an ad: the words said in a video and what a still image shows, never the picture of a video. `attribution-deep-dive` gives the number of converted journeys each data-driven model needs. `errors.md` covers `invalid_status` and the other `invalid_` errors, `invalid_argument`, `invalid_period`, and a source not connected.
+
+### Fixed
+- The tool inventory follows the server 1.12.0: 30 tools come with every account, 24 to read, `ask_assistant` and 5 to write, where the README and the session context said 18. The tools reference documents every tool with the parameters the server takes. `get_creative_concepts`, `get_site_funnel`, `get_subscription_metrics`, `get_brand_sheet`, `get_store_catalog`, `get_organic_search`, `get_analytics_traffic`, `get_page_insights`, `get_email_marketing_revenue`, `get_competitor_ads`, `get_site_tags` and `declare_competitor` were missing, and the documented tools gained their new fields (net revenue, delivery, video, decisions of the day).
+- `list_leads` reads a period: `startDate` and `endDate`, and `countByStatus` counts every status of that period in one call. `lead-pipeline` counts a period in one call instead of reading every lead page by page, and `next-actions` reads the leads waiting in one call. A status outside the list is refused, where the pages said it was ignored.
+- `declare_competitor` writes: the working method asks for a yes before it, and the security page lists it under `mcp:write` with its limit.
+
 ## [2.3.0] - 2026-11-26
 
 ### Added

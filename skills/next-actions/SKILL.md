@@ -27,7 +27,7 @@ Follow-up with the `conversationId`: the action the user refuses, with the reaso
 2. `get_ads_performance` with `level: "campaigns"`: what runs, and whether the sales of the account reach the ads.
 3. `get_anomalies`: the open ones, most severe first. The values of a `spend` or `spend_zero` anomaly are in cents: divide them by 100.
 4. The decisions of the day from `get_budget_advice` when it answers (see the budget-optimizer skill). Their amounts are not in cents.
-5. For an account that sells through leads: how many wait at `new`, `no_response` and `no_show` (`list_leads` with `limit: 1`, read `total`).
+5. For an account that sells through leads: how many wait at `new`, `no_response` and `no_show` (one `list_leads` call with `limit: 1`, read `countByStatus`).
 
 Give what these tools show or decide, even if it makes fewer than three actions.
 

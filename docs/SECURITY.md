@@ -17,7 +17,7 @@ When you connect, your client opens a Metrikia page in your browser: from `/mcp`
 | Permission | What it opens |
 |---|---|
 | `mcp:read` | The read tools, the Metrikia Assistant, and the agents open to the account |
-| `mcp:write` | `create_lead`, `transition_lead`, `create_deal`, `trigger_sync` |
+| `mcp:write` | `create_lead`, `transition_lead`, `create_deal`, `declare_competitor`, `trigger_sync` |
 
 The authorization page lists what is asked before you accept. A write tool refuses a session that does not hold `mcp:write`.
 
@@ -26,6 +26,8 @@ On top of these permissions, each tool follows the role of the person in the acc
 ## One account per session
 
 Your session reads your account, and no other. Knowing the id of something in another account gives nothing: the server answers that it does not exist.
+
+An owner or an admin of an agency reads the clients that gave it access, and only them, through an AI connected with the code of their authenticator app in the last 7 days. Each call names one client in its `tenant` argument, for that call only. The server checks the link with that client at every call and records the call in the audit trail. A link that has ended, a client account that is closed and an API key open no client. A question to an agent on a client is kept in that client's account, and its AI allowance pays for it.
 
 ## What the tools return
 
@@ -47,7 +49,7 @@ An erased lead stays erased: its personal data is removed for good, it is absent
 ## Writing
 
 - Metrikia and its agents change nothing on an ad account.
-- The four write tools are used after an explicit yes on each line, never by a skill on its own.
+- The write tools are used after an explicit yes on each line, never by a skill on its own.
 - A change on an ad platform is made by the tool of that platform, if you connected one and asked for it, after the same yes.
 
 ## Untrusted text
@@ -66,6 +68,7 @@ An agent reads the account through read tools only: no question makes it change 
 | `ask_assistant` | 10 questions per 5 minutes per user |
 | Each agent | 10 questions per 5 minutes per user, 30 questions per 5 minutes for the whole account, and the daily budget of the account |
 | `trigger_sync` | 10 syncs per 5 minutes for the whole account, shared with the app |
+| `declare_competitor` | 20 declarations per hour for the whole account, shared with the app |
 | Any request to the server | 600 requests per minute per user |
 
 A refused call comes back as a tool error that names the limit and the delay: `Rate limit reached (...). Retry in N seconds.` The response also carries `Retry-After`.
