@@ -1,7 +1,9 @@
 """What every skill, page and text of the plugin holds.
 
 Run: python3 -m unittest discover -s tests/skills
-The tools and their arguments are the ones the Metrikia MCP server 1.12.0 lists.
+The tools, their arguments, their scope and who sees them come from
+mcp-server-tools.json, next to this file, built from the code of the Metrikia
+MCP server release it names.
 """
 
 from __future__ import annotations
@@ -16,44 +18,14 @@ ROOT = Path(__file__).resolve().parents[2]
 SKILLS = sorted(path.parent for path in ROOT.glob("skills/*/SKILL.md"))
 AGENCY_SKILLS = ("agency-portfolio", "agency-client-report")
 
-SERVER_ARGUMENTS = {
-    "list_campaigns": ("page", "limit", "activeOnly"),
-    "get_ads_performance": ("level", "attributionModel", "startDate", "endDate", "campaignId", "adSetId", "adAccountId", "limit"),
-    "get_campaign_performance": ("campaignId", "startDate", "endDate", "adAccountId", "dataSourceId", "attributionModel"),
-    "get_creative_report": ("sortBy", "limit", "startDate", "endDate", "campaignId", "adAccountId", "attributionModel"),
-    "get_creative_concepts": ("startDate", "endDate", "platform"),
-    "get_anomalies": ("includeAcknowledged",),
-    "get_budget_advice": ("period", "language", "attributionModel"),
-    "get_metrics": ("startDate", "endDate", "attributionModel", "comparison"),
-    "compare_performance": ("startDate", "endDate", "comparisonType", "campaignId", "adAccountId", "attributionModel"),
-    "get_attribution_journey": ("leadId",),
-    "get_site_funnel": ("startDate", "endDate"),
-    "get_subscription_metrics": ("month", "months"),
-    "get_brand_sheet": (),
-    "get_store_catalog": (),
-    "list_leads": ("limit", "page", "status", "startDate", "endDate"),
-    "get_lead": ("id",),
-    "list_deals": ("limit", "page", "status"),
-    "get_organic_search": ("view", "startDate", "endDate", "brand", "limit"),
-    "get_analytics_traffic": ("view", "startDate", "endDate", "limit"),
-    "get_page_insights": ("startDate", "endDate"),
-    "get_email_marketing_revenue": ("startDate", "endDate"),
-    "get_competitor_ads": ("competitorId", "includeStopped", "adsPerCompetitor"),
-    "get_sync_status": (),
-    "get_site_tags": (),
-    "ask_assistant": ("question",),
-    "ask_media_buyer": ("question", "conversationId"),
-    "ask_creative_strategist": ("question", "conversationId"),
-    "ask_data_scientist": ("question", "conversationId"),
-    "create_lead": ("firstName", "lastName", "email", "phone", "source", "notes"),
-    "transition_lead": ("leadId", "transition"),
-    "create_deal": ("leadId", "amount", "currency", "notes", "won"),
-    "declare_competitor": ("name", "facebookPageId", "searchTerms", "countries"),
-    "trigger_sync": ("dataSourceId",),
-    "list_clients": ("query",),
-}
-CLIENT_ARGUMENT = "tenant"
-ARGUMENTS = {argument for arguments in SERVER_ARGUMENTS.values() for argument in arguments} | {CLIENT_ARGUMENT}
+SERVER = json.loads((Path(__file__).with_name("mcp-server-tools.json")).read_text(encoding="utf-8"))
+TOOLS = {tool["name"]: tool for tool in SERVER["tools"]}
+EVERY_ACCOUNT = {name for name, tool in TOOLS.items() if tool["listed"] == "every account"}
+WRITE_TOOLS = {name for name, tool in TOOLS.items() if tool["scope"] == "write"}
+READ_TOOLS = {name for name in EVERY_ACCOUNT - WRITE_TOOLS if TOOLS[name]["family"] != "Agents"}
+CLIENT_ARGUMENT = SERVER["clientArgument"]["name"]
+ARGUMENTS = {argument for tool in TOOLS.values() for argument in tool["arguments"]} | {CLIENT_ARGUMENT}
+REFERENCE_FAMILIES = {"Agents": "Agents and assistant"}
 
 FRONTMATTER_KEYS = {"name", "description", "license", "compatibility", "metadata", "allowed-tools"}
 TOOL_LIKE = re.compile(r"(?:ask|compare|create|declare|get|list|transition|trigger)_[a-z_]+")
@@ -82,8 +54,10 @@ CODE = [
     ROOT / ".claude-plugin" / "marketplace.json",
     ROOT / ".cursor-plugin" / "plugin.json",
     ROOT / ".mcp.json",
+    ROOT / "tests" / "skills" / "mcp-server-tools.json",
 ]
 TESTS = sorted(ROOT.glob("tests/**/*.py"))
+REFERENCE = ROOT / "docs" / "TOOLS-REFERENCE.md"
 
 
 def read(path: Path) -> str:
@@ -111,6 +85,37 @@ def backticked(text: str) -> list[str]:
 
 def agency_skill(name: str) -> str:
     return read(ROOT / "skills" / name / "SKILL.md")
+
+
+def line_with(path: Path, marker: str) -> str:
+    lines = [line for line in read(path).splitlines() if marker in line]
+    if len(lines) != 1:
+        raise AssertionError(f"{name_of(path)} holds {len(lines)} lines with {marker!r}, one expected")
+    return lines[0]
+
+
+def tools_in(line: str) -> set[str]:
+    return set(TOOL_LIKE.findall(line))
+
+
+def documented_arguments() -> dict[str, set[str]]:
+    """The parameters each tool section of the reference documents, from its parameter table."""
+    found: dict[str, set[str]] = {}
+    tools: list[str] = []
+    in_parameters = False
+    for line in read(REFERENCE).splitlines():
+        if line.startswith("#"):
+            tools = TOOL_LIKE.findall(line) if line.startswith("### ") else []
+            found.update({tool: found.get(tool, set()) for tool in tools})
+            in_parameters = False
+        elif line.startswith("| Parameter |"):
+            in_parameters = True
+        elif not line.startswith("|"):
+            in_parameters = False
+        elif in_parameters:
+            documented = set(re.findall(r"`([A-Za-z]+)`", line.split("|")[1]))
+            found.update({tool: found[tool] | documented for tool in tools})
+    return found
 
 
 class FrontmatterTest(unittest.TestCase):
@@ -147,7 +152,7 @@ class FrontmatterTest(unittest.TestCase):
 class ToolsTest(unittest.TestCase):
     def test_a_page_names_only_tools_the_server_lists(self) -> None:
         for page in PAGES:
-            unknown = {token for token in backticked(read(page)) if TOOL_LIKE.fullmatch(token) and token not in SERVER_ARGUMENTS}
+            unknown = {token for token in backticked(read(page)) if TOOL_LIKE.fullmatch(token) and token not in TOOLS}
             with self.subTest(name_of(page)):
                 self.assertEqual(set(), unknown)
 
@@ -157,6 +162,74 @@ class ToolsTest(unittest.TestCase):
             with self.subTest(name):
                 self.assertTrue(written)
                 self.assertEqual(set(), written - ARGUMENTS)
+
+
+class InventoryTest(unittest.TestCase):
+    def test_the_fixture_holds_the_tools_of_one_server_release(self) -> None:
+        self.assertRegex(SERVER["server"], r"^\d+\.\d+\.\d+$")
+        self.assertEqual(len(TOOLS), len(SERVER["tools"]))
+        self.assertEqual({"every account", "agent", "agency"}, {tool["listed"] for tool in TOOLS.values()})
+        self.assertEqual({"read", "write"}, {tool["scope"] for tool in TOOLS.values()})
+
+    def test_the_pages_count_the_tools_every_account_gets(self) -> None:
+        counts = {
+            "README.md": f"{len(EVERY_ACCOUNT)} tools come with every account: {len(EVERY_ACCOUNT - WRITE_TOOLS)} to read and ask, {len(WRITE_TOOLS)} to write.",
+            "hooks/session-context.md": f"{len(EVERY_ACCOUNT)} tools come with every account.",
+            "docs/TOOLS-REFERENCE.md": f"{len(EVERY_ACCOUNT)} tools come with every account: {len(READ_TOOLS)} read tools, `ask_assistant` and {len(WRITE_TOOLS)} write tools.",
+        }
+        for page, sentence in counts.items():
+            with self.subTest(page):
+                self.assertIn(sentence, read(ROOT / page))
+
+    def test_the_reference_and_the_changelog_name_the_server_release_of_the_fixture(self) -> None:
+        self.assertIn(f"Metrikia MCP server {SERVER['server']} lists", read(REFERENCE))
+        self.assertIn(f"Metrikia MCP server {SERVER['server']}", read(ROOT / "CHANGELOG.md").split("\n## [")[1])
+
+    def test_every_tool_of_the_server_is_named_in_the_readme_and_the_session_context(self) -> None:
+        for page in ("README.md", "hooks/session-context.md"):
+            named = set(backticked(read(ROOT / page)))
+            with self.subTest(page):
+                self.assertEqual(set(), set(TOOLS) - named)
+
+    def test_the_reference_sorts_every_tool_in_its_family(self) -> None:
+        families = {tool["family"] for tool in TOOLS.values()}
+        for family in families:
+            label = REFERENCE_FAMILIES.get(family, family)
+            with self.subTest(family):
+                listed = tools_in(line_with(REFERENCE, f"| {label} |"))
+                self.assertEqual({name for name, tool in TOOLS.items() if tool["family"] == family}, listed)
+
+    def test_the_reference_documents_each_tool_with_the_arguments_the_server_takes(self) -> None:
+        documented = documented_arguments()
+        for name, tool in TOOLS.items():
+            with self.subTest(name):
+                self.assertIn(name, documented)
+                self.assertEqual(set(tool["arguments"]), documented[name])
+        self.assertIn(f"| `{CLIENT_ARGUMENT}` |", read(REFERENCE))
+
+    def test_the_write_tools_are_the_ones_that_need_the_write_permission(self) -> None:
+        lines = {
+            "docs/SECURITY.md": "| `mcp:write` |",
+            "references/working-method.md": "The same yes comes before any tool that writes in Metrikia",
+            "README.md": "**Write:**",
+            "hooks/session-context.md": "**Write:**",
+            "docs/TOOLS-REFERENCE.md": "| Write |",
+        }
+        for page, marker in lines.items():
+            with self.subTest(page):
+                self.assertEqual(WRITE_TOOLS, tools_in(line_with(ROOT / page, marker)))
+
+
+class LeadsTest(unittest.TestCase):
+    def test_the_lead_pages_count_a_period_in_one_call_with_the_dates_list_leads_takes(self) -> None:
+        self.assertTrue({"startDate", "endDate"} <= set(TOOLS["list_leads"]["arguments"]))
+        funnel = read(ROOT / "skills" / "lead-pipeline" / "funnel.md")
+        for needed in ("`list_leads` with `startDate` and `endDate`", "`countByStatus`", "`invalid_status`"):
+            with self.subTest(needed):
+                self.assertIn(needed, funnel)
+        for skill in ("lead-pipeline", "next-actions"):
+            with self.subTest(skill):
+                self.assertIn("`countByStatus`", read(ROOT / "skills" / skill / "SKILL.md"))
 
 
 class WordingTest(unittest.TestCase):

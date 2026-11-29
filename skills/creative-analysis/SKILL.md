@@ -21,7 +21,7 @@ Three rules hold even without that page: every call on a period carries the same
 
 > Over [period], which of my ads really sell and why, which are wearing out, and what are the next [number] ads to make, with the hook, the script and the text written out? Product and customer: [words of the user]. Offer to show, if any: [offer and end date]. On screen in "[ad name]": [description, if given]. Constraints: [claims to avoid, people available to film]
 
-Before a follow-up, ask the user for what no tool holds: what happens first in the ads with the most spend, and a few reviews or comments in the customers' own words. Send them with the `conversationId`. The budget of an ad is a question for the media buyer, only if the user asks.
+Before a follow-up, ask the user for what no tool holds: what the first seconds of the videos with the most spend show on screen (the tools give the words said in a video and what a still image shows, never the picture of a video), and a few reviews or comments in the customers' own words. Send them with the `conversationId`. The budget of an ad is a question for the media buyer, only if the user asks.
 
 ## Without an agent
 

@@ -1,0 +1,382 @@
+{
+  "about": "The tools the Metrikia MCP server lists, with their arguments, read from the code of the server release below. Rebuild it from the server code when the server changes, never by hand.",
+  "server": "1.12.0",
+  "readOn": "2026-11-29",
+  "clientArgument": {
+    "name": "tenant",
+    "on": "every tool but list_clients",
+    "for": "an owner or an admin of an agency, and the Metrikia team"
+  },
+  "listed": {
+    "every account": "listed to every connected account",
+    "agent": "listed only when the account and the user may use that agent",
+    "agency": "listed only to an owner or an admin of an agency, and to the Metrikia team, connected with their second factor"
+  },
+  "tools": [
+    {
+      "name": "ask_assistant",
+      "family": "Agents",
+      "scope": "read",
+      "listed": "every account",
+      "arguments": [
+        "question"
+      ]
+    },
+    {
+      "name": "ask_creative_strategist",
+      "family": "Agents",
+      "scope": "read",
+      "listed": "agent",
+      "arguments": [
+        "question",
+        "conversationId"
+      ]
+    },
+    {
+      "name": "ask_data_scientist",
+      "family": "Agents",
+      "scope": "read",
+      "listed": "agent",
+      "arguments": [
+        "question",
+        "conversationId"
+      ]
+    },
+    {
+      "name": "ask_media_buyer",
+      "family": "Agents",
+      "scope": "read",
+      "listed": "agent",
+      "arguments": [
+        "question",
+        "conversationId"
+      ]
+    },
+    {
+      "name": "compare_performance",
+      "family": "Sales and attribution",
+      "scope": "read",
+      "listed": "every account",
+      "arguments": [
+        "startDate",
+        "endDate",
+        "comparisonType",
+        "campaignId",
+        "adAccountId",
+        "attributionModel"
+      ]
+    },
+    {
+      "name": "create_deal",
+      "family": "Write",
+      "scope": "write",
+      "listed": "every account",
+      "arguments": [
+        "leadId",
+        "amount",
+        "currency",
+        "notes",
+        "won"
+      ]
+    },
+    {
+      "name": "create_lead",
+      "family": "Write",
+      "scope": "write",
+      "listed": "every account",
+      "arguments": [
+        "firstName",
+        "lastName",
+        "email",
+        "phone",
+        "source",
+        "notes"
+      ]
+    },
+    {
+      "name": "declare_competitor",
+      "family": "Write",
+      "scope": "write",
+      "listed": "every account",
+      "arguments": [
+        "name",
+        "facebookPageId",
+        "searchTerms",
+        "countries"
+      ]
+    },
+    {
+      "name": "get_ads_performance",
+      "family": "Ads",
+      "scope": "read",
+      "listed": "every account",
+      "arguments": [
+        "level",
+        "attributionModel",
+        "startDate",
+        "endDate",
+        "campaignId",
+        "adSetId",
+        "adAccountId",
+        "limit"
+      ]
+    },
+    {
+      "name": "get_analytics_traffic",
+      "family": "Organic traffic and email",
+      "scope": "read",
+      "listed": "every account",
+      "arguments": [
+        "view",
+        "startDate",
+        "endDate",
+        "limit"
+      ]
+    },
+    {
+      "name": "get_anomalies",
+      "family": "Ads",
+      "scope": "read",
+      "listed": "every account",
+      "arguments": [
+        "includeAcknowledged"
+      ]
+    },
+    {
+      "name": "get_attribution_journey",
+      "family": "Sales and attribution",
+      "scope": "read",
+      "listed": "every account",
+      "arguments": [
+        "leadId"
+      ]
+    },
+    {
+      "name": "get_brand_sheet",
+      "family": "Brand",
+      "scope": "read",
+      "listed": "every account",
+      "arguments": []
+    },
+    {
+      "name": "get_budget_advice",
+      "family": "Ads",
+      "scope": "read",
+      "listed": "every account",
+      "arguments": [
+        "period",
+        "language",
+        "attributionModel"
+      ]
+    },
+    {
+      "name": "get_campaign_performance",
+      "family": "Ads",
+      "scope": "read",
+      "listed": "every account",
+      "arguments": [
+        "campaignId",
+        "startDate",
+        "endDate",
+        "adAccountId",
+        "dataSourceId",
+        "attributionModel"
+      ]
+    },
+    {
+      "name": "get_competitor_ads",
+      "family": "Competitors",
+      "scope": "read",
+      "listed": "every account",
+      "arguments": [
+        "competitorId",
+        "includeStopped",
+        "adsPerCompetitor"
+      ]
+    },
+    {
+      "name": "get_creative_concepts",
+      "family": "Ads",
+      "scope": "read",
+      "listed": "every account",
+      "arguments": [
+        "startDate",
+        "endDate",
+        "platform"
+      ]
+    },
+    {
+      "name": "get_creative_report",
+      "family": "Ads",
+      "scope": "read",
+      "listed": "every account",
+      "arguments": [
+        "sortBy",
+        "limit",
+        "startDate",
+        "endDate",
+        "campaignId",
+        "adAccountId",
+        "attributionModel"
+      ]
+    },
+    {
+      "name": "get_email_marketing_revenue",
+      "family": "Organic traffic and email",
+      "scope": "read",
+      "listed": "every account",
+      "arguments": [
+        "startDate",
+        "endDate"
+      ]
+    },
+    {
+      "name": "get_lead",
+      "family": "CRM",
+      "scope": "read",
+      "listed": "every account",
+      "arguments": [
+        "id"
+      ]
+    },
+    {
+      "name": "get_metrics",
+      "family": "Sales and attribution",
+      "scope": "read",
+      "listed": "every account",
+      "arguments": [
+        "startDate",
+        "endDate",
+        "attributionModel",
+        "comparison"
+      ]
+    },
+    {
+      "name": "get_organic_search",
+      "family": "Organic traffic and email",
+      "scope": "read",
+      "listed": "every account",
+      "arguments": [
+        "view",
+        "startDate",
+        "endDate",
+        "brand",
+        "limit"
+      ]
+    },
+    {
+      "name": "get_page_insights",
+      "family": "Organic traffic and email",
+      "scope": "read",
+      "listed": "every account",
+      "arguments": [
+        "startDate",
+        "endDate"
+      ]
+    },
+    {
+      "name": "get_site_funnel",
+      "family": "Sales and attribution",
+      "scope": "read",
+      "listed": "every account",
+      "arguments": [
+        "startDate",
+        "endDate"
+      ]
+    },
+    {
+      "name": "get_site_tags",
+      "family": "Data and tracking",
+      "scope": "read",
+      "listed": "every account",
+      "arguments": []
+    },
+    {
+      "name": "get_store_catalog",
+      "family": "Brand",
+      "scope": "read",
+      "listed": "every account",
+      "arguments": []
+    },
+    {
+      "name": "get_subscription_metrics",
+      "family": "Sales and attribution",
+      "scope": "read",
+      "listed": "every account",
+      "arguments": [
+        "month",
+        "months"
+      ]
+    },
+    {
+      "name": "get_sync_status",
+      "family": "Data and tracking",
+      "scope": "read",
+      "listed": "every account",
+      "arguments": []
+    },
+    {
+      "name": "list_campaigns",
+      "family": "Ads",
+      "scope": "read",
+      "listed": "every account",
+      "arguments": [
+        "page",
+        "limit",
+        "activeOnly"
+      ]
+    },
+    {
+      "name": "list_clients",
+      "family": "Agencies",
+      "scope": "read",
+      "listed": "agency",
+      "arguments": [
+        "query"
+      ]
+    },
+    {
+      "name": "list_deals",
+      "family": "CRM",
+      "scope": "read",
+      "listed": "every account",
+      "arguments": [
+        "limit",
+        "page",
+        "status"
+      ]
+    },
+    {
+      "name": "list_leads",
+      "family": "CRM",
+      "scope": "read",
+      "listed": "every account",
+      "arguments": [
+        "limit",
+        "page",
+        "status",
+        "startDate",
+        "endDate"
+      ]
+    },
+    {
+      "name": "transition_lead",
+      "family": "Write",
+      "scope": "write",
+      "listed": "every account",
+      "arguments": [
+        "leadId",
+        "transition"
+      ]
+    },
+    {
+      "name": "trigger_sync",
+      "family": "Write",
+      "scope": "write",
+      "listed": "every account",
+      "arguments": [
+        "dataSourceId"
+      ]
+    }
+  ]
+}

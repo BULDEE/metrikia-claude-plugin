@@ -29,7 +29,7 @@ Compare the models, and read one journey if the user wants an example. Say what 
 
 ## On request
 
-- **Compare models**: `get_metrics` again with the same dates and `attributionModel: "first_touch"` for what opens, then `attributionModel: "last_touch"` for what closes. The default is `linear`. `markov_chain` and `shapley_value` need enough converted journeys: below it they read 0, which means unknown. Only the attributed figures follow the model, and no model says what would have happened without the ads.
+- **Compare models**: `get_metrics` again with the same dates and `attributionModel: "first_touch"` for what opens, then `attributionModel: "last_touch"` for what closes. The default is `linear`. `markov_chain` needs 100 converted journeys and `shapley_value` 200: below that they read 0, which means unknown. Only the attributed figures follow the model, and no model says what would have happened without the ads.
 - **Read a journey**: `list_leads` with `status: "closed_won"`, then `get_attribution_journey` on the one the user wants. Each touchpoint carries its credit by model in `attributionCredits`. A journey holds clicks and visits: a mere view leaves no trace, and no touchpoint means no tracked visit.
 
 ## Deliver

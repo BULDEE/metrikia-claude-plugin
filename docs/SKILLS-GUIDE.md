@@ -88,7 +88,7 @@ What you tell the skill changes the answer: a stock-out, a promotion, a price, a
 
 **Asks:** the data scientist, who also answers sales roles.
 
-**Reads:** with an agent, only what you ask to see. Without one, the leads and the deals at each status, then the period page by page.
+**Reads:** with an agent, only what you ask to see. Without one, the leads of the period counted by status in one call, the deals at each status, then the leads page by page for their sources.
 
 **You get:** where people stop, one table, what explains the weak step, and who does what.
 
@@ -112,7 +112,7 @@ What you tell the skill changes the answer: a stock-out, a promotion, a price, a
 
 **Asks:** the data scientist.
 
-**Reads:** the sync dates and the parts of the sales figure. Without an agent, also the credited sales next to all the sales.
+**Reads:** the sync dates and the parts of the sales figure. Without an agent, also the credited sales next to all the sales, and how the Tag Manager container of the site loads the pixel.
 
 **You get:** yes, with care or no, then what is reliable, what is not, the first thing to fix and who does it.
 

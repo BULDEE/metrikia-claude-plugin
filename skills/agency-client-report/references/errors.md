@@ -16,7 +16,9 @@ Say what happened in plain words, go on with what is left, and end with what is 
 | `access_denied` | The role of the user, or a feature that is off, closes it. Give the reason the tool returned, and never rebuild the figure another way |
 | `invalid_id` or `not_found` | The id comes from `list_campaigns`, or from a row of `get_ads_performance` with `linked` true. An id of the ad platform is not accepted |
 | `invalid_date_range` | Write the dates as `YYYY-MM-DD`, the first one not after the second |
-| `invalid_level`, `invalid_attribution_model`, `invalid_comparison` | Use one of the accepted values the message gives |
+| `invalid_status`, `invalid_level`, `invalid_comparison` or another `invalid_` error with `acceptedValues` | Use one of the accepted values the answer gives, never an approximation |
+| `invalid_argument`, `invalid_period` | The message says what is accepted |
+| `available` false, with a `reason` | The source the tool reads is not connected or not read yet: say it, and never write 0 |
 | A write tool fails | The connection may not hold the write permission: the user connects again and accepts it |
 | An empty list | Check the dates, then `get_sync_status`. An empty result is not a zero |
 

@@ -107,7 +107,7 @@ The plugin holds the method. Thresholds, benchmarks and rules of thumb are not i
 
 ## Session start
 
-The hook has two commands that run side by side: one prints `session-context.md` (the skills and when to use them, the tools, four reminders), the other checks that the server answers. It runs on every session start and needs no key.
+The hook has two commands that run side by side: one prints `session-context.md` (the skills and when to use them, the tools, five reminders), the other checks that the server answers. It runs on every session start and needs no key.
 
 ## Where it runs
 
@@ -127,4 +127,4 @@ They read the same files. A sub-agent reads the method through `${CLAUDE_PLUGIN_
 - **An agency skill**: it finds the clients with `list_clients`, names one in `tenant` on every call, counts its calls against the limits of the server before it starts, and asks an agent of a client only on request, since the client pays for it.
 - **A shared page**: edit it in `references/`, then run the same script. `--check` refuses a copy that differs.
 - **A sub-agent**: add `agents/<name>.md`, with a pointer to `${CLAUDE_PLUGIN_ROOT}/references/working-method.md`.
-- **A tool**: nothing to do here. The server lists its tools to the client, and a skill reads their schema at call time.
+- **A tool**: the server lists it and sends its schema, which a skill reads at call time. When the server changes, rebuild `tests/skills/mcp-server-tools.json` from its code, then list the tool in the README, in `hooks/session-context.md` and in the tools reference: the skills tests check that the four agree, tool by tool and argument by argument.

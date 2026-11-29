@@ -22,14 +22,17 @@ Sub-agents, for a longer piece of work: `media-buyer` (budgets and ads), `growth
 
 ## Tools
 
-18 tools come with every account.
+30 tools come with every account.
 
-- **Ads:** `list_campaigns`, `get_ads_performance`, `get_campaign_performance`, `get_creative_report`, `compare_performance`, `get_budget_advice`, `get_anomalies`
-- **Sales and attribution:** `get_metrics`, `get_attribution_journey`
+- **Ads:** `list_campaigns`, `get_ads_performance`, `get_campaign_performance`, `get_creative_report`, `get_creative_concepts`, `get_anomalies`, `get_budget_advice`
+- **Sales and attribution:** `get_metrics`, `compare_performance`, `get_attribution_journey`, `get_site_funnel`, `get_subscription_metrics`
+- **Brand:** `get_brand_sheet`, `get_store_catalog`
 - **CRM:** `list_leads`, `get_lead`, `list_deals`
-- **Data:** `get_sync_status`
+- **Organic traffic and email:** `get_organic_search`, `get_analytics_traffic`, `get_page_insights`, `get_email_marketing_revenue`
+- **Competitors:** `get_competitor_ads`
+- **Data and tracking:** `get_sync_status`, `get_site_tags`
 - **Metrikia Assistant:** `ask_assistant`
-- **Write:** `create_lead`, `transition_lead`, `create_deal`, `trigger_sync`
+- **Write:** `create_lead`, `transition_lead`, `create_deal`, `declare_competitor`, `trigger_sync`
 
 Some accounts also list `ask_media_buyer`, `ask_creative_strategist` or `ask_data_scientist`. Use the ones your tool list shows, and never speak of the others.
 

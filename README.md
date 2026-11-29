@@ -124,19 +124,27 @@ The steps on the Metrikia side are in the [agency mode guide](https://metrikia.i
 
 ### MCP Tools
 
-18 tools come with every account: 14 to read and ask, 4 to write.
+30 tools come with every account: 25 to read and ask, 5 to write.
 
-**Ads:** `list_campaigns`, `get_ads_performance`, `get_campaign_performance`, `get_creative_report`, `compare_performance`, `get_budget_advice`, `get_anomalies`
+**Ads:** `list_campaigns`, `get_ads_performance`, `get_campaign_performance`, `get_creative_report`, `get_creative_concepts`, `get_anomalies`, `get_budget_advice`
 
-**Sales and attribution:** `get_metrics`, `get_attribution_journey`
+**Sales and attribution:** `get_metrics`, `compare_performance`, `get_attribution_journey`, `get_site_funnel`, `get_subscription_metrics`
+
+**Brand:** `get_brand_sheet`, `get_store_catalog`
 
 **Leads/CRM:** `list_leads`, `get_lead`, `list_deals`
 
-**Data:** `get_sync_status`
+**Organic traffic and email:** `get_organic_search`, `get_analytics_traffic`, `get_page_insights`, `get_email_marketing_revenue`
+
+**Competitors:** `get_competitor_ads`
+
+**Data and tracking:** `get_sync_status`, `get_site_tags`
 
 **Metrikia Assistant:** `ask_assistant`
 
-**Write:** `create_lead`, `transition_lead`, `create_deal`, `trigger_sync`
+**Write:** `create_lead`, `transition_lead`, `create_deal`, `declare_competitor`, `trigger_sync`
+
+**Agents of Metrikia:** `ask_media_buyer`, `ask_creative_strategist`, `ask_data_scientist`, each listed when your account has access to that agent.
 
 **Agencies:** `list_clients`, and a `tenant` argument on the other tools, for an owner or an admin of an agency connected with the code of their authenticator app.
 
@@ -145,7 +153,7 @@ The full reference is in [docs/TOOLS-REFERENCE.md](docs/TOOLS-REFERENCE.md).
 ## What the plugin runs and sends
 
 - At session start, in Claude Code and Cowork, it prints `hooks/session-context.md` and runs `hooks/health-check.sh`. This script sends one request to `https://mcp.metrikia.io/api/v1/mcp`, with no credential and no data, to say whether the server answers.
-- When Claude calls a Metrikia tool, the call goes to that same server with your sign-in: dates, ids, filters, the client an agency names, the question for an agent, and the lead or the sale you ask it to write. The answer comes back to Claude.
+- When Claude calls a Metrikia tool, the call goes to that same server with your sign-in: dates, ids, filters, the client an agency names, the question for an agent, and the lead, the sale or the competitor you ask it to write. The answer comes back to Claude.
 - It sends nothing anywhere else. It stores nothing and installs nothing.
 
 What the server commits to is in [docs/SECURITY.md](docs/SECURITY.md) and in the [privacy policy](https://metrikia.io/privacy).
@@ -204,7 +212,7 @@ python3 -m unittest discover -s tests/dashboard   # what the dashboard refuses
 python3 -m unittest discover -s tests/skills      # what every skill and page holds
 ```
 
-The check refuses a copy that differs, is missing or has no source, a skill that does not point to its pages, and a variable or a path that only some clients resolve. The skills tests refuse a tool the server does not list, an argument it does not take in an agency skill, a frontmatter that one client would not read, an em-dash, two clauses joined by a semicolon, the name of a persona, a skill missing from this page, the session context or the skills guide, and manifests that do not share one version. Run them before every commit, and `claude plugin validate . --strict` from a clean checkout before a release.
+The check refuses a copy that differs, is missing or has no source, a skill that does not point to its pages, and a variable or a path that only some clients resolve. The skills tests check the count, the families, the parameters and the write tools of the pages against `tests/skills/mcp-server-tools.json`, built from the code of the server. They refuse a tool the server does not list, an argument it does not take in an agency skill, a frontmatter that one client would not read, an em-dash, two clauses joined by a semicolon, the name of a persona, a skill missing from this page, the session context or the skills guide, and manifests that do not share one version. Run them before every commit, and `claude plugin validate . --strict` from a clean checkout before a release.
 
 ## Support
 

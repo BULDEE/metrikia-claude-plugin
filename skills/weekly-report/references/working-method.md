@@ -73,4 +73,4 @@ About 200 words on the first screen: one sentence that answers, then short point
 
 End with the numbered lines to decide on, and ask which ones the user keeps. Metrikia and its agents change nothing on an ad account, and a skill changes nothing on its own.
 
-The user asks to apply a line and has a tool of the ad platform connected: read the current value there, show one line per change (object, current value, new value), wait for an explicit yes on each line, apply those lines only, read the value back and say what was done. The same yes comes before any tool that writes in Metrikia: `create_lead`, `transition_lead`, `create_deal`, `trigger_sync`.
+The user asks to apply a line and has a tool of the ad platform connected: read the current value there, show one line per change (object, current value, new value), wait for an explicit yes on each line, apply those lines only, read the value back and say what was done. The same yes comes before any tool that writes in Metrikia: `create_lead`, `transition_lead`, `create_deal`, `declare_competitor`, `trigger_sync`.

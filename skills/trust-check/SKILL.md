@@ -26,7 +26,7 @@ A drop has a day: ask the user what changed on their side that day, and send the
 
 ## Without an agent
 
-Add `get_ads_performance`: `totals.attributed` next to `totals.allSources`, the rows with `linked` false, and for a lead account the leads of the platform next to the `crm` block. Say what can be read: a late source, the reason of a `null`, duplicates set aside, an account that sells while no sale is credited, the two counts of each platform. Say what cannot be read here: the events the tracking receives, the share of sales without a tracked visit, the payments tied to a visit. `ask_assistant` tells how to check the installation.
+Add `get_ads_performance`: `totals.attributed` next to `totals.allSources`, the rows with `linked` false, and for a lead account the leads of the platform next to the `crm` block. Add `get_site_tags`: the `status` of `metrikiaPixel` in the Tag Manager container of the site, its `duplicated` flag and the `duplicatedIds` of `meta` and `google` (`available` false: the account reads no container). Say what can be read: a late source, the reason of a `null`, duplicates set aside, an account that sells while no sale is credited, the two counts of each platform, how the container loads the pixel. The visits the pixel saw, by source, are in `get_site_funnel`. Say what cannot be read here: the share of sales without a tracked visit, the payments tied to a visit, a pixel pasted in the code of the site. `ask_assistant` tells how to check the installation.
 
 ## Deliver
 

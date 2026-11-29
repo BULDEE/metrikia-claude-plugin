@@ -6,23 +6,25 @@
 
 `list_deals`: `won`, `pending`, `trial_pending`, `lost`.
 
-Any other value is ignored: the list comes back without a filter and its `total` counts everything. Use these values only.
+Any other value is refused with `invalid_status`. Use these values only.
 
-## How many at each step, today
+## How many at each step
 
-One call per status with `limit: 1`, and read `total`. It counts every lead at that status, whatever its date. Archived leads are never counted. A call without a status leaves the won leads out: read `closed_won` on its own.
+One call: `list_leads` with `limit: 1`. `countByStatus` gives the number of leads at every status, the won ones included, and `totalAllStatuses` their sum. Archived leads are never counted. Without dates, it is the state of the day, whatever the day the leads came in: not a conversion rate.
 
-This is the state of the day, not a conversion rate: the leads of one status did not all come in at the same time.
+The deals: one call per status with `limit: 1`, and read `total`.
 
 ## Over a period
 
-The two lists take no date. Read them with `limit: 100` and `page: 1`, then `2`, and so on. Leads come newest first by `createdAt`, deals by `closedAt`. Stop at the first row before the period, or when the rows read reach `total`. Say it when you stop before the end.
+`list_leads` with `startDate` and `endDate` keeps the leads created over those days of the account: the list, `total` and `countByStatus` alike, and `period` gives the days read. `countByStatus` then says, in one call, what the leads of the period have become. A call without a status leaves the won leads out of the list and of `total`, never out of `countByStatus`.
 
-A `pending` or `trial_pending` deal is not a sale. `totalAmount` is in the `currency` of the deal, not in cents: never add two currencies.
+`list_deals` takes no date. Read it with `limit: 100` and `page: 1`, then `2`, and so on: deals come newest first by `closedAt`. Stop at the first row before the period, or when the rows read reach `total`. Say it when you stop before the end.
+
+A `pending` or `trial_pending` deal is not a sale. `totalAmount` is the amount booked and `cashCollected` the money kept, refunds deducted. Both are in the `currency` of the deal, not in cents: never add two currencies.
 
 ## By source
 
-Group the leads read over the period by `source`, then match the deals on `leadId`. A deal without `leadId` has no source here: count it apart.
+Read the leads of the period with the same dates, `limit: 100`, page by page until the rows read reach `total`, and group them by `source`. Then match the deals on `leadId`. A deal without `leadId` has no source here: count it apart.
 
 ## Who to call first
 
